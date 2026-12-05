@@ -57,7 +57,6 @@ addFile('logo-posthog', siLogo('posthog', '#F9BD2B'));
 addFile('logo-planetscale', siLogo('planetscale', '#ffffff'));
 addFile('logo-github', siLogo('github', '#ffffff'));
 addFile('logo-ghactions', siLogo('githubactions', '#2088FF'));
-addFile('logo-cloudflare', siLogo('cloudflare', '#F38020'));
 addFile('logo-x', siLogo('x', '#ffffff'));
 addFile('logo-excalidraw', siLogo('excalidraw', '#a5a2ff'));
 addFile('logo-t3', 'data:image/png;base64,' + fs.readFileSync(path.join(root, 'logos/t3code.png')).toString('base64'), 'image/png');
@@ -180,7 +179,7 @@ card(1520, 500, 340, 230, C.review, { sw: 2.5 });
 tile('logo-x', 1540, 520, 56, '#000000');
 text(1610, 518, 'PR Reviewer', { fontSize: 26 });
 text(1610, 552, 'Grok Bot · AI checks AI', { fontSize: 15, strokeColor: C.review });
-text(1542, 594, 'Watches GitHub itself. Reviews every\nPR, merges when it is good and CI\nis green. Fixes go to Builder,\nnever as PR comments.', { fontSize: 14, strokeColor: C.text, lineHeight: 1.4 });
+text(1542, 594, 'Watches GitHub itself. Reviews every\nfactory PR, merges when it is good\nand CI is green. Fixes go to Builder,\nnever as PR comments.', { fontSize: 14, strokeColor: C.text, lineHeight: 1.4 });
 pill(1542, 744, 'Tanner OKs risk-tier merges', C.human, { fontSize: 14 });
 // PR -> reviewer
 arrow([[1420, 752], [1520, 682]], { strokeColor: C.review, strokeWidth: 3 });
@@ -204,22 +203,8 @@ text(612, 740, 'every error +\ndeploy failure', { fontSize: 13, strokeColor: C.o
 arrow([[780, 960], [850, 960], [850, 842]], { strokeColor: C.build, strokeWidth: 3 });
 text(706, 850, 'code fixes → Builder', { fontSize: 13, strokeColor: C.build });
 
-// ---------- 5 DEPLOY ----------
-stage(1650, 842, '05', 'DEPLOY', C.ops);
-card(1520, 870, 340, 200, C.ops, { sw: 2.5 });
-tile('logo-x', 1540, 890, 56, '#000000');
-text(1610, 888, 'Deploy', { fontSize: 26 });
-text(1610, 922, 'run by Ops · Grok Bot', { fontSize: 15, strokeColor: C.ops });
-tile('logo-cloudflare', 1542, 966, 44, '#2a1a0c');
-text(1594, 968, 'Cloudflare: DNS · TLS · deploys', { fontSize: 13, strokeColor: C.mute });
-tile('logo-planetscale', 1542, 1016, 44, '#000000');
-text(1594, 1018, 'PlanetScale: migrations', { fontSize: 13, strokeColor: C.mute });
-pill(1542, 1084, 'Tanner OKs risky prod changes', C.human, { fontSize: 14 });
-arrow([[1810, 730], [1810, 870]], { strokeColor: C.ops, strokeWidth: 3 });
-text(1822, 790, 'merge\n(CI green)', { fontSize: 13, strokeColor: C.ops, lineHeight: 1.3 });
-
-// ---------- PRODUCTION + 06 EVALUATE ----------
-stage(900, 870, '06', 'EVALUATE', C.loop);
+// ---------- PRODUCTION + 05 EVALUATE ----------
+stage(900, 870, '05', 'EVALUATE', C.loop);
 card(900, 900, 440, 140, C.loop, { sw: 2 });
 text(924, 916, 'Production', { fontSize: 24 });
 text(924, 950, 'Sentry, PostHog and PlanetScale watch it.', { fontSize: 14, strokeColor: C.mute });
@@ -227,15 +212,17 @@ tile('logo-sentry', 924, 980, 44, '#362D59');
 tile('logo-posthog', 978, 980, 44, '#1d1f27');
 tile('logo-planetscale', 1032, 980, 44, '#000000');
 text(1088, 992, 'errors · regressions · failures', { fontSize: 13, strokeColor: C.loop });
-arrow([[1520, 970], [1340, 970]], { strokeColor: C.ops, strokeWidth: 3 });
-text(1400, 942, 'ship', { fontSize: 13, strokeColor: C.ops });
+// PR Reviewer's merge ships through each repo's CI/CD; risky prod changes still wait for Tanner.
+arrow([[1810, 730], [1810, 970], [1340, 970]], { strokeColor: C.ops, strokeWidth: 3 });
+text(1533, 942, 'ship (CI/CD)', { fontSize: 13, strokeColor: C.ops });
+pill(1463, 988, 'Tanner OKs risky prod changes', C.human, { fontSize: 14 });
 // loop back
 arrow([[1120, 1040], [1120, 1150], [200, 1150], [200, 650]], { strokeColor: C.loop, strokeWidth: 3, strokeStyle: 'dashed' });
 text(230, 1160, 'the loop closes: production signals become new work', { fontSize: 14, strokeColor: C.loop });
 
 // ---------- legend / credit ----------
 text(40, 1190, 'Human gates in amber. Everything else runs on events, end to end.', { fontSize: 14, strokeColor: C.human });
-text(40, 1216, 'Loop shape after Chris Coyier\'s "software factory": source → make PR → review PR → deploy → evaluate.  Logos are trademarks of their owners.', { fontSize: 13, strokeColor: C.mute });
+text(40, 1216, 'Loop shape after Chris Coyier\'s "software factory": source → make PR → review PR → evaluate.  Logos are trademarks of their owners.', { fontSize: 13, strokeColor: C.mute });
 
 // Agent harness row and hands-on path. Added last so earlier element ids stay stable.
 // Each T3 thread runs one of three agents: the cards share a bus that feeds every agent box.
