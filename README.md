@@ -4,7 +4,7 @@
 
 Errors, alerts and ideas go in. Reviewed, merged, deployed fixes come out. Four Grok Bot agents run the loop. T3 Code agents write every line of code. I step in only where the risk is real.
 
-![The factory: signals flow from Sentry, PostHog, PlanetScale and me into Leader. Errors go to Ops for triage, code fixes go to Builder, which runs parallel T3 Code agents that open PRs. PR Reviewer reviews and merges, Ops deploys, and production feeds new signals back in.](diagram/factory.png)
+![The factory: signals from Sentry, PostHog, GitHub Issues, other signals and Tanner flow into Leader. Errors go to Ops for triage and code fixes go to Builder, which runs parallel T3 Code threads, each running Claude, Codex or Antigravity, that open small PRs. PR Reviewer reviews and merges them, with Tanner OKing risky merges (merge = ship). Merges ship through CI/CD to production, where Sentry and PostHog feed new signals back in. In a second lane, Tanner does deep work hands-on in T3 and merges those PRs.](diagram/factory.png)
 
 <sub>Editable source: [`diagram/factory.excalidraw`](diagram/factory.excalidraw) (open it at [excalidraw.com](https://excalidraw.com)) · vector: [`diagram/factory.svg`](diagram/factory.svg)</sub>
 
@@ -12,17 +12,18 @@ Errors, alerts and ideas go in. Reviewed, merged, deployed fixes come out. Four 
 
 ## The loop
 
-Chris Coyier [described a software factory](https://x.com/chriscoyier/status/2128997983463387610) as a five-step circle: **source → make PR → review PR → deploy → evaluate**. The real design work is picking which steps get a human and which get AI. Mine runs the same circle:
+Chris Coyier [described a software factory](https://x.com/chriscoyier/status/2128997983463387610) as a five-step circle: **source → make PR → review PR → deploy → evaluate**. The real design work is picking which steps get a human and which get AI. Mine runs the same circle, except that deploy isn't a separate step: a merge ships through CI/CD.
 
 | Step | Who | What happens |
 |---|---|---|
-| **1 · Source** | Sentry, PostHog, PlanetScale, me | Signals arrive as events: native listener, webhooks, or chat. Nothing polls. |
+| **1 · Source** | Sentry, PostHog, GitHub Issues, other signals, me | Signals arrive as events: a native listener, webhooks, issues I file, or ad-hoc chat. Nothing polls. |
 | **2 · Route** | **Leader** | Errors and deploy failures go to **Ops** first. Feature and bug requests go straight to **Builder**. Noise and duplicates get dropped. |
 | **2b · Triage** | **Ops** | Ops sorts each error. Config, cloud and database problems it fixes itself. Code bugs become fix tasks for Builder. |
-| **3 · Make the PR** | **Builder → T3 Code** | Builder writes a brief and starts one T3 Code thread per task, all running in parallel. Each agent works in its own worktree and branch, then opens a small PR to `main`. |
-| **4 · Review the PR** | **PR Reviewer** | A different AI checks the first AI's work. It merges when the PR is good and CI is green. Needed changes go back to Builder as fix tasks, never as PR comments. |
-| **5 · Deploy** | **Ops** | Cloudflare and PlanetScale changes ship. Risky prod changes wait for my OK. |
-| **6 · Evaluate** | Sentry, PostHog, PlanetScale | They watch production. New errors, regressions and failed deploys re-enter at step 1. |
+| **3 · Make the PR** | **Builder → T3 Code** | Builder writes a brief and starts one T3 Code thread per task, all running in parallel. Each thread runs Claude, Codex or Antigravity in its own worktree and branch, then opens a small PR to `main`. |
+| **4 · Review the PR** | **PR Reviewer** | A different AI checks the first AI's work. It merges when the PR is good and CI is green, and the merge ships through CI/CD. Needed changes go back to Builder as fix tasks, never as PR comments. Gate: `Tanner OKs risky merges (merge = ship)`. |
+| **5 · Evaluate** | Sentry, PostHog | They watch production. New errors, regressions and failed deploys re-enter at step 1. |
+
+**Two lanes, in parallel.** I do deep work hands-on in T3 Code and merge those PRs myself. The factory runs everything else.
 
 ## The bots
 
@@ -41,8 +42,9 @@ Each bot is its own Grok Bot agent with one job. → [docs/bots.md](docs/bots.md
 |---|---|---|---|
 | Sentry | Native listener | New issue, regressed issue | Ops |
 | PostHog | Webhook routine | Insight alerts, error-tracking issue created or reopened | Ops |
-| PlanetScale | Webhook routine | Deploy requests, branch and migration events | Ops |
-| Me | Chat | Feature and bug requests, feedback | Builder (or Ops for infra asks) |
+| GitHub Issues | Webhook | Issue opened or reopened: features and bugs | Builder |
+| Other signals | Various | Feedback, database ops issues, etc. | Leader routes by type |
+| Me | Issues I file, plus ad-hoc chat | Feature and bug requests | Builder (or Ops for infra asks) |
 
 ## Coding with Grok Bot + T3 Code
 

@@ -54,11 +54,12 @@ function addFile(fid, dataURL, mime = 'image/svg+xml') {
 }
 addFile('logo-sentry', siLogo('sentry', '#ffffff'));
 addFile('logo-posthog', siLogo('posthog', '#F9BD2B'));
-addFile('logo-planetscale', siLogo('planetscale', '#ffffff'));
 addFile('logo-github', siLogo('github', '#ffffff'));
 addFile('logo-ghactions', siLogo('githubactions', '#2088FF'));
 addFile('logo-x', siLogo('x', '#ffffff'));
 addFile('logo-excalidraw', siLogo('excalidraw', '#a5a2ff'));
+// Neutral mark for the catch-all source: three dots, deliberately not a vendor logo.
+addFile('icon-other', svgDataUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96" fill="#8b98a9"><circle cx="4" cy="12" r="2.8"/><circle cx="12" cy="12" r="2.8"/><circle cx="20" cy="12" r="2.8"/></svg>'));
 addFile('logo-t3', 'data:image/png;base64,' + fs.readFileSync(path.join(root, 'logos/t3code.png')).toString('base64'), 'image/png');
 const logoFile = (name, mime) => `data:${mime};base64,` + fs.readFileSync(path.join(root, 'logos', name)).toString('base64');
 addFile('logo-claude', logoFile('claude.svg', 'image/svg+xml'));
@@ -99,21 +100,24 @@ stage(40, 160, '01', 'SOURCE', C.mute);
 const srcs = [
   ['logo-sentry', '#362D59', 'Sentry', 'native listener', 'new or regressed issue'],
   ['logo-posthog', '#1d1f27', 'PostHog', 'webhook', 'alerts · error issue created/reopened'],
-  ['logo-planetscale', '#000000', 'PlanetScale', 'webhook', 'deploy request · branch · migration'],
+  ['logo-github', '#24292f', 'GitHub Issues', 'webhook', 'issue opened / reopened · features + bugs'],
+  ['icon-other', '#1d1f27', 'Other signals', 'various', 'feedback · database ops issues · etc.'],
   [null, '#3b2f12', 'Tanner', 'files issues', 'feature + bug requests\n(ad-hoc chat requests too)'],
 ];
-const srcY = [190, 310, 430, 550];
+// Four 90-tall cards, then the taller Tanner card for its three-line label.
+const srcY = [190, 290, 390, 490, 590];
+const srcH = srcY.map((_, i) => (srcs[i][0] ? 90 : 100));
 srcs.forEach(([logo, bg, name, kind, ev], i) => {
   const y = srcY[i];
   const human = !logo; // Tanner is the only source without a logo
   // The human card's event text wraps to two lines, so its rows sit a little higher.
-  const [nameY, kindY, evY] = human ? [10, 39, 60] : [16, 46, 68];
-  card(40, y, 345, 100, C.border);
-  if (logo) tile(logo, 56, y + 18, 64, bg);
+  const [nameY, kindY, evY] = human ? [10, 39, 60] : [12, 42, 64];
+  card(40, y, 345, srcH[i], C.border);
+  if (logo) tile(logo, 56, y + 13, 64, bg);
   else { rect(56, y + 18, 64, 64, { backgroundColor: bg, strokeColor: C.human, strokeWidth: 1.5 }); text(88, y + 34, 'TB', { fontSize: 24, strokeColor: C.human, textAlign: 'center', width: 40 }); }
   text(136, y + nameY, name, { fontSize: 22 });
   text(136, y + kindY, kind, { fontSize: 14, strokeColor: human ? C.human : C.lead });
-  text(136, y + evY, ev, { fontSize: 14, strokeColor: C.mute, lineHeight: human ? 1.2 : 1.25 });
+  text(136, y + evY, ev, { fontSize: name === 'GitHub Issues' ? 12.5 : 14, strokeColor: C.mute, lineHeight: human ? 1.2 : 1.25 });
 });
 
 // ---------- 2 TRIAGE (Leader) ----------
@@ -133,7 +137,7 @@ pill(462, 552, 'dedupe log per source', C.lead, { fontSize: 14 });
 pill(462, 598, 'Tanner OKs payments', C.human, { fontSize: 14 });
 
 // sources -> leader
-srcY.forEach((y, i) => arrow([[385, y + 50], [440, 330 + i * 40]], { strokeColor: '#5b6b80', strokeWidth: 2 }));
+srcY.forEach((y, i) => arrow([[385, y + srcH[i] / 2], [440, 330 + i * 40]], { strokeColor: '#5b6b80', strokeWidth: 2 }));
 
 // ---------- 3 BUILD (emphasized) ----------
 stage(840, 160, '03', 'MAKE THE PR  ·  Grok Bot + T3 Code', C.build);
@@ -207,16 +211,15 @@ text(706, 850, 'code fixes → Builder', { fontSize: 13, strokeColor: C.build })
 stage(900, 870, '05', 'EVALUATE', C.loop);
 card(900, 900, 440, 140, C.loop, { sw: 2 });
 text(924, 916, 'Production', { fontSize: 24 });
-text(924, 950, 'Sentry, PostHog and PlanetScale watch it.', { fontSize: 14, strokeColor: C.mute });
+text(924, 950, 'Sentry and PostHog watch it.', { fontSize: 14, strokeColor: C.mute });
 tile('logo-sentry', 924, 980, 44, '#362D59');
 tile('logo-posthog', 978, 980, 44, '#1d1f27');
-tile('logo-planetscale', 1032, 980, 44, '#000000');
-text(1088, 992, 'errors · regressions · failures', { fontSize: 13, strokeColor: C.loop });
+text(1034, 992, 'errors · regressions · failures', { fontSize: 13, strokeColor: C.loop });
 // PR Reviewer's merge ships through each repo's CI/CD, so the risky-merge gate is also the deploy gate.
 arrow([[1810, 730], [1810, 970], [1340, 970]], { strokeColor: C.ops, strokeWidth: 3 });
 text(1533, 942, 'ship (CI/CD)', { fontSize: 13, strokeColor: C.ops });
 // loop back
-arrow([[1120, 1040], [1120, 1150], [200, 1150], [200, 650]], { strokeColor: C.loop, strokeWidth: 3, strokeStyle: 'dashed' });
+arrow([[1120, 1040], [1120, 1150], [200, 1150], [200, 690]], { strokeColor: C.loop, strokeWidth: 3, strokeStyle: 'dashed' });
 text(230, 1160, 'the loop closes: production signals become new work', { fontSize: 14, strokeColor: C.loop });
 
 // ---------- legend / credit ----------
@@ -238,10 +241,10 @@ agents.forEach(([logo, name], i) => {
 text(1045, 600, 'each runs one', { fontSize: 11, strokeColor: C.build, textAlign: 'center', width: 80 });
 // Second lane: Tanner's deep work goes straight to T3, skipping Leader and Builder.
 // The Leader → Ops arrow spans the whole gap, so this goes under Ops to avoid crossing it.
-arrow([[385, 632], [422, 632], [422, 1125], [875, 1125], [875, 825], [843, 825], [843, 482], [860, 482]], { strokeColor: C.human, strokeWidth: 1.5, strokeStyle: 'dashed' });
+arrow([[385, 672], [422, 672], [422, 1125], [875, 1125], [875, 825], [843, 825], [843, 482], [860, 482]], { strokeColor: C.human, strokeWidth: 1.5, strokeStyle: 'dashed' });
 text(238, 880, 'deep work · hands-on in T3 ·\nmerges own PRs', { fontSize: 12, strokeColor: C.human, lineHeight: 1.3 });
 // Note under the Tanner card, right of the loop arrow.
-text(212, 668, 'Two lanes, in parallel:\ndeep work hands-on in T3;\nthe factory runs everything else.', { fontSize: 13, strokeColor: C.human, lineHeight: 1.35 });
+text(212, 708, 'Two lanes, in parallel:\ndeep work hands-on in T3;\nthe factory runs everything else.', { fontSize: 13, strokeColor: C.human, lineHeight: 1.35 });
 
 const doc = { type: 'excalidraw', version: 2, source: 'https://excalidraw.com',
   elements: els, appState: { gridSize: 20, viewBackgroundColor: BG }, files };
