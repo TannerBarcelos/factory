@@ -1,0 +1,14 @@
+Logo credits and trademarks
+
+Product logos in diagram/logos/ and embedded in diagram/factory.* are trademarks
+of their respective owners. They are used only to identify the products in the
+diagram and do not imply endorsement.
+
+- Sentry, PostHog, PlanetScale, GitHub, GitHub Actions, Cloudflare, X and
+  Excalidraw marks: Simple Icons (https://simpleicons.org), v16.39.0, CC0 1.0.
+  Simple Icons' own disclaimer applies: the icons are trademarks of their owners.
+- T3 Code mark: the official app icon published at https://t3.codes.
+- The Grok Bot agents are represented with the X mark.
+
+Diagram concept: the five-step "software factory" loop described by Chris Coyier
+(https://x.com/chriscoyier/status/2128997983463387610).

@@ -1,0 +1,19 @@
+{
+  "name": "factory-diagram",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "gen": "node scripts/gen.mjs",
+    "bundle": "esbuild scripts/entry.js --bundle --format=esm --outfile=scripts/.bundle.js --define:process.env.NODE_ENV='\"production\"' --loader:.ttf=file --loader:.woff2=file --loader:.css=empty --log-level=error",
+    "render": "npm run bundle && node scripts/render.mjs",
+    "all": "npm run gen && npm run render"
+  },
+  "devDependencies": {
+    "@excalidraw/excalidraw": "0.18.1",
+    "esbuild": "^0.28.2",
+    "puppeteer-core": "^26.0.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "simple-icons": "16.39.0"
+  }
+}
