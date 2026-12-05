@@ -61,6 +61,10 @@ addFile('logo-cloudflare', siLogo('cloudflare', '#F38020'));
 addFile('logo-x', siLogo('x', '#ffffff'));
 addFile('logo-excalidraw', siLogo('excalidraw', '#a5a2ff'));
 addFile('logo-t3', 'data:image/png;base64,' + fs.readFileSync(path.join(root, 'logos/t3code.png')).toString('base64'), 'image/png');
+const logoFile = (name, mime) => `data:${mime};base64,` + fs.readFileSync(path.join(root, 'logos', name)).toString('base64');
+addFile('logo-claude', logoFile('claude.svg', 'image/svg+xml'));
+addFile('logo-codex', logoFile('codex.png', 'image/png'), 'image/png');
+addFile('logo-antigravity', logoFile('antigravity.svg', 'image/svg+xml'));
 function img(fid, x, y, s) {
   const e = base({ id: id('i'), type: 'image', x, y, width: s, height: s, fileId: fid, status: 'saved',
     scale: [1, 1], strokeColor: 'transparent', crop: null });
@@ -134,7 +138,7 @@ srcY.forEach((y, i) => arrow([[385, y + 50], [440, 330 + i * 40]], { strokeColor
 
 // ---------- 3 BUILD (emphasized) ----------
 stage(840, 160, '03', 'MAKE THE PR  ·  Grok Bot + T3 Code', C.build);
-rect(830, 186, 620, 610, { backgroundColor: '#0f2a22', strokeColor: C.build, strokeWidth: 3, strokeStyle: 'solid' });
+rect(830, 186, 620, 652, { backgroundColor: '#0f2a22', strokeColor: C.build, strokeWidth: 3, strokeStyle: 'solid' });
 // Builder
 card(860, 210, 560, 116, C.build, { sw: 2.5 });
 tile('logo-x', 880, 230, 56, '#000000');
@@ -156,15 +160,15 @@ ax.forEach((x, i) => {
   text(x + 14, 482, 'own worktree +\nbranch', { fontSize: 13, strokeColor: C.mute, lineHeight: 1.35 });
   text(x + 14, 526, tasks[i][1], { fontSize: 12, strokeColor: C.build, fontFamily: 3 });
   text(x + 14, 548, 'code · tests · push', { fontSize: 12, strokeColor: C.mute });
-  arrow([[x + 90, 580], [x + 90, 650]], { strokeColor: C.build, strokeWidth: 2 });
+  arrow([[x + 90, 666], [x + 90, 692]], { strokeColor: C.build, strokeWidth: 2 });
 });
 // PRs
-card(860, 650, 560, 120, '#3a4a5c');
-tile('logo-github', 880, 670, 56, '#24292f');
-text(950, 664, 'Small PRs to main on GitHub', { fontSize: 20 });
-text(950, 694, 'CI fails? Builder sends the log back to the same\nT3 thread until checks are green.', { fontSize: 13, strokeColor: C.mute, lineHeight: 1.35 });
-tile('logo-ghactions', 1356, 670, 44, '#0d1b2e');
-text(1340, 722, 'Actions', { fontSize: 12, strokeColor: C.mute });
+card(860, 692, 560, 120, '#3a4a5c');
+tile('logo-github', 880, 712, 56, '#24292f');
+text(950, 706, 'Small PRs to main on GitHub', { fontSize: 20 });
+text(950, 736, 'CI fails? Builder sends the log back to the same\nT3 thread until checks are green.', { fontSize: 13, strokeColor: C.mute, lineHeight: 1.35 });
+tile('logo-ghactions', 1356, 712, 44, '#0d1b2e');
+text(1340, 764, 'Actions', { fontSize: 12, strokeColor: C.mute });
 
 // leader -> builder
 arrow([[760, 268], [860, 268]], { strokeColor: C.build, strokeWidth: 3 });
@@ -179,8 +183,8 @@ text(1610, 552, 'Grok Bot · AI checks AI', { fontSize: 15, strokeColor: C.revie
 text(1542, 594, 'Watches GitHub itself. Reviews every\nPR, merges when it is good and CI\nis green. Fixes go to Builder,\nnever as PR comments.', { fontSize: 14, strokeColor: C.text, lineHeight: 1.4 });
 pill(1542, 744, 'Tanner OKs risk-tier merges', C.human, { fontSize: 14 });
 // PR -> reviewer
-arrow([[1420, 710], [1520, 640]], { strokeColor: C.review, strokeWidth: 3 });
-text(1430, 640, 'opens PR', { fontSize: 13, strokeColor: C.review });
+arrow([[1420, 752], [1520, 682]], { strokeColor: C.review, strokeWidth: 3 });
+text(1430, 682, 'opens PR', { fontSize: 13, strokeColor: C.review });
 // fix loop reviewer -> builder
 arrow([[1820, 500], [1820, 268], [1420, 268]], { strokeColor: C.loop, strokeWidth: 2.5, strokeStyle: 'dashed' });
 text(1500, 214, 'changes needed → fix task\n(same T3 thread, same branch)', { fontSize: 13, strokeColor: C.loop, lineHeight: 1.35 });
@@ -197,8 +201,8 @@ text(462, 1026, '→ config / cloud / DB: fixes it itself', { fontSize: 14, stro
 text(462, 1054, 'real bug · clear fix · real impact\nmax 2 error-driven code fixes / day', { fontSize: 12, strokeColor: C.mute, lineHeight: 1.35 });
 arrow([[600, 650], [600, 880]], { strokeColor: C.ops, strokeWidth: 3 });
 text(612, 740, 'every error +\ndeploy failure', { fontSize: 13, strokeColor: C.ops, lineHeight: 1.3 });
-arrow([[780, 960], [850, 960], [850, 800]], { strokeColor: C.build, strokeWidth: 3 });
-text(862, 810, 'code fixes → Builder', { fontSize: 13, strokeColor: C.build });
+arrow([[780, 960], [850, 960], [850, 842]], { strokeColor: C.build, strokeWidth: 3 });
+text(706, 850, 'code fixes → Builder', { fontSize: 13, strokeColor: C.build });
 
 // ---------- 5 DEPLOY ----------
 stage(1650, 842, '05', 'DEPLOY', C.ops);
@@ -233,8 +237,24 @@ text(230, 1120, 'the loop closes: production signals become new work', { fontSiz
 text(40, 1190, 'Human gates in amber. Everything else runs on events, end to end.', { fontSize: 14, strokeColor: C.human });
 text(40, 1216, 'Loop shape after Chris Coyier\'s "software factory": source → make PR → review PR → deploy → evaluate.  Logos are trademarks of their owners.', { fontSize: 13, strokeColor: C.mute });
 
-// Note under the Tanner card, right of the loop arrow. Added last so earlier element ids stay stable.
-text(212, 662, 'Humans file requests, never prompt the T3 threads.', { fontSize: 13, strokeColor: C.human });
+// Agent harness row and hands-on path. Added last so earlier element ids stay stable.
+// Each T3 thread runs one of three agents: the cards share a bus that feeds every agent box.
+ax.forEach((x) => arrow([[x + 90, 580], [x + 90, 594]], { strokeColor: C.build, strokeWidth: 2, endArrowhead: null }));
+arrow([[ax[0] + 90, 594], [ax[2] + 90, 594]], { strokeColor: C.build, strokeWidth: 2, endArrowhead: null });
+const agents = [['logo-claude', 'Claude'], ['logo-codex', 'Codex'], ['logo-antigravity', 'Antigravity']];
+agents.forEach(([logo, name], i) => {
+  const x = ax[i];
+  arrow([[x + 90, 594], [x + 90, 620]], { strokeColor: C.build, strokeWidth: 2 });
+  card(x, 620, 180, 46, '#3a4a5c');
+  tile(logo, x + 8, 625, 36, '#000000');
+  text(x + 54, 632, name, { fontSize: 17 });
+});
+text(1045, 600, 'each runs one', { fontSize: 11, strokeColor: C.build, textAlign: 'center', width: 80 });
+// Second lane: Tanner's deep work goes straight to T3, skipping Leader and Builder.
+arrow([[385, 632], [412, 632], [412, 692], [800, 692], [800, 482], [860, 482]], { strokeColor: C.human, strokeWidth: 1.5, strokeStyle: 'dashed' });
+text(612, 699, 'deep work · hands-on in T3 ·\nmerges own PRs', { fontSize: 12, strokeColor: C.human, lineHeight: 1.3 });
+// Note under the Tanner card, right of the loop arrow.
+text(212, 714, 'Two lanes, in parallel: deep work hands-on in T3;\nthe factory runs everything else.', { fontSize: 13, strokeColor: C.human, lineHeight: 1.35 });
 
 const doc = { type: 'excalidraw', version: 2, source: 'https://excalidraw.com',
   elements: els, appState: { gridSize: 20, viewBackgroundColor: BG }, files };
