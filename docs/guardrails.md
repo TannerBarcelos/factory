@@ -9,7 +9,7 @@ An autonomous factory only works if it can't run away with itself. These are the
 
 ## Dedupe logs
 
-Each source has a log of what it has already handed off, keyed by a stable id (Sentry issue id, PostHog issue id, PlanetScale deploy request). A regression that fires ten times becomes one task. Anything already in flight gets dropped quietly.
+Each source has a log of what it has already handed off, keyed by a stable id (GitHub issue id, Sentry issue id or PostHog issue id). A regression that fires ten times becomes one task. Anything already in flight gets dropped quietly.
 
 ## The bar for a code task
 
@@ -25,9 +25,7 @@ Everything else gets logged and skipped.
 
 | Gate | Asked by | When |
 |---|---|---|
-| Risk-tier merges | PR Reviewer | Auth, payments, data migrations, infra config, or anything else PR Reviewer flags as risky |
-| Risky prod changes | Ops | DNS, TLS, database and deploy-config changes that could break prod |
-| Payments | Any bot | Every purchase needs me to tap Pay |
+| Risky merges | PR Reviewer | Auth, payments, data migrations, infrastructure configuration, or anything else PR Reviewer flags as risky. Tanner's OK means the PR can merge and ship through CI/CD. |
 
 ## Secrets
 
@@ -39,8 +37,9 @@ Everything else gets logged and skipped.
 
 - Leader routes and never acts.
 - Builder codes (through T3) and never merges.
-- PR Reviewer merges and never deploys.
-- Ops deploys and fixes infra, and asks first when it's risky.
+- PR Reviewer reviews every factory PR and merges it when CI is green; Tanner OKs risky merges.
+- CI/CD deploys when code merges.
+- Ops operates cloud and infrastructure, including DNS, TLS, configuration and database operations. Ops is not the deployer.
 
 ## Quiet by default
 

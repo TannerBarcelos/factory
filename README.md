@@ -16,11 +16,11 @@ Chris Coyier [described a software factory](https://x.com/chriscoyier/status/212
 
 | Step | Who | What happens |
 |---|---|---|
-| **1 · Source** | Sentry, PostHog, GitHub Issues, other signals, me | Signals arrive as events: a native listener, webhooks, issues I file, or ad-hoc chat. Nothing polls. |
-| **2 · Route** | **Leader** | Errors and deploy failures go to **Ops** first. Feature and bug requests go straight to **Builder**. Noise and duplicates get dropped. |
-| **2b · Triage** | **Ops** | Ops sorts each error. Config, cloud and database problems it fixes itself. Code bugs become fix tasks for Builder. |
+| **1 · Source** | GitHub Issues, Sentry, PostHog, other signals, Tanner | GitHub Issues webhooks (issues only, across all repos) are the main input. Other events arrive through listeners or webhooks; Tanner can also send ad-hoc chat requests. Nothing polls. |
+| **2 · Route** | **Leader** | Leader is the intake and routes issues and signals to Ops or Builder. Errors and infrastructure/database operations issues go to Ops; feature and bug requests go to Builder. Noise and duplicates get dropped. |
+| **2b · Triage** | **Ops** | Ops operates cloud and infrastructure, including DNS, TLS, configuration and database operations. Code bugs become fix tasks for Builder. CI/CD deploys on merge. |
 | **3 · Make the PR** | **Builder → T3 Code** | Builder writes a brief and starts one T3 Code thread per task, all running in parallel. Each thread runs Claude, Codex or Antigravity in its own worktree and branch, then opens a small PR to `main`. |
-| **4 · Review the PR** | **PR Reviewer** | A different AI checks the first AI's work. It merges when the PR is good and CI is green, and the merge ships through CI/CD. Needed changes go back to Builder as fix tasks, never as PR comments. Gate: `Tanner OKs risky merges (merge = ship)`. |
+| **4 · Review the PR** | **PR Reviewer** | PR Reviewer reviews every factory PR and merges when it is good and CI is green; the merge ships through CI/CD. Needed changes go directly back to Builder as fix tasks, never as PR comments. Tanner OKs risky merges: `Tanner OKs risky merges (merge = ship)`. |
 | **5 · Evaluate** | Sentry, PostHog | They watch production. New errors, regressions and failed deploys re-enter at step 1. |
 
 **Two lanes, in parallel.** I do deep work hands-on in T3 Code and merge those PRs myself. The factory runs everything else.
@@ -29,8 +29,8 @@ Chris Coyier [described a software factory](https://x.com/chriscoyier/status/212
 
 Each bot is its own Grok Bot agent with one job. → [docs/bots.md](docs/bots.md)
 
-- **Leader ("Chief")**: the front door. It routes signals and never codes, reviews, deploys or fixes.
-- **Ops**: triages every error and deploy failure, and owns cloud, deploys, migrations, DNS and TLS.
+- **Leader**: the intake for issues, signals and ad-hoc chat. It routes work and never codes, reviews, deploys or fixes.
+- **Ops**: the cloud and infrastructure operator, including DNS, TLS, configuration and database operations. CI/CD deploys on merge.
 - **Builder**: the coding dispatcher and code reader. Every code change runs as a T3 Code agent.
 - **PR Reviewer**: watches GitHub, reviews, merges on green, and sends fix tasks back to Builder.
 
@@ -40,11 +40,11 @@ Each bot is its own Grok Bot agent with one job. → [docs/bots.md](docs/bots.md
 
 | Source | How it reaches Leader | Events | Routed to |
 |---|---|---|---|
-| Sentry | Native listener | New issue, regressed issue | Ops |
-| PostHog | Webhook routine | Insight alerts, error-tracking issue created or reopened | Ops |
-| GitHub Issues | Webhook | Issue opened or reopened: features and bugs | Builder |
-| Other signals | Various | Feedback, database ops issues, etc. | Leader routes by type |
-| Me | Issues I file, plus ad-hoc chat | Feature and bug requests | Builder (or Ops for infra asks) |
+| GitHub Issues (main input) | Issues-only webhooks from all repos into Leader | Issue opened or reopened: features and bugs | Leader routes to Builder |
+| Sentry | Native listener into Leader | New issue, regressed issue | Leader routes to Ops or Builder |
+| PostHog | Webhook into Leader | Insight alerts, error-tracking issue created or reopened | Leader routes to Ops or Builder |
+| Other signals | Various into Leader | Feedback, database ops issues, etc. | Leader routes by type |
+| Tanner | Issues filed, plus ad-hoc chat | Feature and bug requests or direct requests | Leader routes to Builder or Ops |
 
 ## Coding with Grok Bot + T3 Code
 
@@ -52,11 +52,9 @@ This is the core of the factory. Builder never edits code. It turns each task in
 
 ## Human gates
 
-I approve three things. Everything else runs on its own.
+The only human gate is risky merges. Everything else runs on its own.
 
-1. **Risk-tier merges.** PR Reviewer asks me directly.
-2. **Risky production changes.** Ops asks before touching DNS, TLS, databases or deploy config in ways that could break prod.
-3. **Payments.** Nothing gets bought without me tapping Pay.
+**Risky merges.** PR Reviewer asks me directly before merging a risky PR. A merge ships through CI/CD.
 
 ## Guardrails
 
@@ -66,15 +64,15 @@ I approve three things. Everything else runs on its own.
 - **Dedupe logs.** Each source keeps a log of what it has already handed off, so a noisy error becomes one task, not twenty.
 - **Clear-fix bar.** A code task needs a real bug, a clear fix and real user impact.
 - **Secrets stay secret.** Webhook keys, tokens and card details are never printed, logged or committed.
-- **Separation of duties.** The bot that writes code never merges it. The bot that merges never deploys.
+- **Separation of duties.** Builder writes code and sends each factory PR directly to PR Reviewer. PR Reviewer reviews every factory PR and merges it; Tanner OKs risky merges. CI/CD deploys on merge. Ops operates cloud and infrastructure, not deployments.
 
 ## Add a new source
 
 Any app that can send a webhook can feed the factory:
 
-1. Ask Leader for a **webhook routine** for the app. The routine gets its own URL and secret key.
+1. Ask Leader for an **issues-only webhook** for a GitHub repository, or a webhook routine for another signal source. The routine gets its own URL and secret key.
 2. Paste the URL into the app's webhook or alert settings (Leader can often do this through the app's connector).
-3. Tell Leader how to route it: errors and failures go to Ops, product requests go to Builder.
+3. Tell Leader how to route it: infrastructure and database operations issues go to Ops; code fixes and product requests go to Builder.
 4. Send a test event and check that it lands.
 
 Full walkthrough: [docs/triggers.md#adding-a-source](docs/triggers.md#adding-a-source).

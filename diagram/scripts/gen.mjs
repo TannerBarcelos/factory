@@ -125,7 +125,7 @@ stage(440, 160, '02', 'ROUTE', C.lead);
 card(440, 190, 320, 460, C.lead, { sw: 2.5 });
 tile('logo-x', 460, 210, 56, '#000000');
 text(530, 210, 'Leader', { fontSize: 26 });
-text(530, 244, 'Grok Bot · "Chief"', { fontSize: 15, strokeColor: C.lead });
+text(530, 244, 'Grok Bot · intake + routing', { fontSize: 15, strokeColor: C.lead });
 text(462, 290, 'The front door. Routes every\nsignal. Never codes, reviews,\ndeploys or fixes.', { fontSize: 15, strokeColor: C.text, lineHeight: 1.4 });
 text(462, 380, 'Routing:', { fontSize: 15, strokeColor: C.mute });
 text(462, 406, '● errors + deploy failures', { fontSize: 15, strokeColor: C.ops });

@@ -7,7 +7,7 @@ This is the heart of the factory. Builder is a Grok Bot agent that writes no cod
 ```
 Ops fix task ─┐
 Leader ask  ──┼─► Builder ──brief──► T3 thread A (worktree fix/…)  ─► PR #1 ─┐
-PR Reviewer ──┘           ├─brief──► T3 thread B (worktree feat/…) ─► PR #2 ─┼─► PR Reviewer ─► merge
+PR Reviewer ──┘           ├─brief──► T3 thread B (worktree feat/…) ─► PR #2 ─┼─► PR Reviewer ─► merge ─► CI/CD deploy
   fix task                └─brief──► T3 thread C (worktree fix/…)  ─► PR #3 ─┘        │
          ▲                                                                            │
          └──────────────── changes needed (same thread, same branch) ◄────────────────┘
@@ -33,15 +33,19 @@ Builder stays on each thread until its PR is open **and** CI is green. If a chec
 
 ## 4. Handoff to review
 
-When CI is green, Builder sends the PR straight to PR Reviewer. No status report goes up to Leader.
+When CI is green, Builder sends the PR straight to PR Reviewer. PR Reviewer reviews every factory PR and merges it when ready. Tanner OKs risky merges; merging triggers CI/CD deployment. No status report goes up to Leader.
 
 ## 5. The fix loop
 
-PR Reviewer reads the diff against the brief. If something needs changing, it sends Builder a fix task rather than leaving PR comments. Builder sends that task to **the thread that opened the PR**, so the fix lands on the same branch with full context. Once CI is green again, PR Reviewer re-reviews and merges.
+PR Reviewer reads the diff against the brief. If something needs changing, it sends Builder a fix task rather than leaving PR comments. Builder sends that task to **the thread that opened the PR**, so the fix lands on the same branch with full context. Once CI is green again, PR Reviewer re-reviews and merges. CI/CD deploys on merge; Ops operates cloud and infrastructure rather than deploying code.
+
+## Tanner's lane
+
+Tanner does deep work hands-on in T3 and merges his own PRs. The factory handles everything else asynchronously around the clock.
 
 ## Why it works
 
 - **Small PRs** are quick to review and easy to revert.
 - **One thread per task** keeps context tight and runs work in parallel.
 - **AI reviews AI:** the agent that wrote the code never approves it.
-- **Builder never merges** and PR Reviewer never deploys, so no single agent can ship a change alone.
+- **Builder never merges.** PR Reviewer reviews every factory PR, merges it, and Tanner OKs risky merges. CI/CD handles deployment after merge.
