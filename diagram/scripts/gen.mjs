@@ -134,7 +134,6 @@ text(462, 456, '● feature + bug requests', { fontSize: 15, strokeColor: C.buil
 text(484, 478, '→ Builder', { fontSize: 14, strokeColor: C.build });
 text(462, 506, '● noise + duplicates → skip', { fontSize: 15, strokeColor: C.mute });
 pill(462, 552, 'dedupe log per source', C.lead, { fontSize: 14 });
-pill(462, 598, 'Tanner OKs payments', C.human, { fontSize: 14 });
 
 // sources -> leader
 srcY.forEach((y, i) => arrow([[385, y + srcH[i] / 2], [440, 330 + i * 40]], { strokeColor: '#5b6b80', strokeWidth: 2 }));
