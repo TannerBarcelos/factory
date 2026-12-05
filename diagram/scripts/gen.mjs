@@ -97,17 +97,20 @@ const srcs = [
   ['logo-sentry', '#362D59', 'Sentry', 'native listener', 'new or regressed issue'],
   ['logo-posthog', '#1d1f27', 'PostHog', 'webhook', 'alerts · error issue created/reopened'],
   ['logo-planetscale', '#000000', 'PlanetScale', 'webhook', 'deploy request · branch · migration'],
-  [null, '#3b2f12', 'Tanner', 'chat', 'feature + bug requests, feedback'],
+  [null, '#3b2f12', 'Tanner', 'files issues', 'feature + bug requests\n(ad-hoc chat requests too)'],
 ];
 const srcY = [190, 310, 430, 550];
 srcs.forEach(([logo, bg, name, kind, ev], i) => {
   const y = srcY[i];
+  const human = !logo; // Tanner is the only source without a logo
+  // The human card's event text wraps to two lines, so its rows sit a little higher.
+  const [nameY, kindY, evY] = human ? [10, 39, 60] : [16, 46, 68];
   card(40, y, 345, 100, C.border);
   if (logo) tile(logo, 56, y + 18, 64, bg);
   else { rect(56, y + 18, 64, 64, { backgroundColor: bg, strokeColor: C.human, strokeWidth: 1.5 }); text(88, y + 34, 'TB', { fontSize: 24, strokeColor: C.human, textAlign: 'center', width: 40 }); }
-  text(136, y + 16, name, { fontSize: 22 });
-  text(136, y + 46, kind, { fontSize: 14, strokeColor: kind === 'chat' ? C.human : C.lead });
-  text(136, y + 68, ev, { fontSize: 14, strokeColor: C.mute });
+  text(136, y + nameY, name, { fontSize: 22 });
+  text(136, y + kindY, kind, { fontSize: 14, strokeColor: human ? C.human : C.lead });
+  text(136, y + evY, ev, { fontSize: 14, strokeColor: C.mute, lineHeight: human ? 1.2 : 1.25 });
 });
 
 // ---------- 2 TRIAGE (Leader) ----------
@@ -229,6 +232,9 @@ text(230, 1120, 'the loop closes: production signals become new work', { fontSiz
 // ---------- legend / credit ----------
 text(40, 1190, 'Human gates in amber. Everything else runs on events, end to end.', { fontSize: 14, strokeColor: C.human });
 text(40, 1216, 'Loop shape after Chris Coyier\'s "software factory": source → make PR → review PR → deploy → evaluate.  Logos are trademarks of their owners.', { fontSize: 13, strokeColor: C.mute });
+
+// Note under the Tanner card, right of the loop arrow. Added last so earlier element ids stay stable.
+text(212, 662, 'Humans file requests, never prompt the T3 threads.', { fontSize: 13, strokeColor: C.human });
 
 const doc = { type: 'excalidraw', version: 2, source: 'https://excalidraw.com',
   elements: els, appState: { gridSize: 20, viewBackgroundColor: BG }, files };
