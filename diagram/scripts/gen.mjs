@@ -180,7 +180,7 @@ tile('logo-x', 1540, 520, 56, '#000000');
 text(1610, 518, 'PR Reviewer', { fontSize: 26 });
 text(1610, 552, 'Grok Bot · AI checks AI', { fontSize: 15, strokeColor: C.review });
 text(1542, 594, 'Watches GitHub itself. Reviews every\nfactory PR, merges when it is good\nand CI is green. Fixes go to Builder,\nnever as PR comments.', { fontSize: 14, strokeColor: C.text, lineHeight: 1.4 });
-pill(1542, 744, 'Tanner OKs risk-tier merges', C.human, { fontSize: 14 });
+pill(1505, 744, 'Tanner OKs risky merges (merge = ship)', C.human, { fontSize: 14 });
 // PR -> reviewer
 arrow([[1420, 752], [1520, 682]], { strokeColor: C.review, strokeWidth: 3 });
 text(1430, 682, 'opens PR', { fontSize: 13, strokeColor: C.review });
@@ -212,10 +212,9 @@ tile('logo-sentry', 924, 980, 44, '#362D59');
 tile('logo-posthog', 978, 980, 44, '#1d1f27');
 tile('logo-planetscale', 1032, 980, 44, '#000000');
 text(1088, 992, 'errors · regressions · failures', { fontSize: 13, strokeColor: C.loop });
-// PR Reviewer's merge ships through each repo's CI/CD; risky prod changes still wait for Tanner.
+// PR Reviewer's merge ships through each repo's CI/CD, so the risky-merge gate is also the deploy gate.
 arrow([[1810, 730], [1810, 970], [1340, 970]], { strokeColor: C.ops, strokeWidth: 3 });
 text(1533, 942, 'ship (CI/CD)', { fontSize: 13, strokeColor: C.ops });
-pill(1463, 988, 'Tanner OKs risky prod changes', C.human, { fontSize: 14 });
 // loop back
 arrow([[1120, 1040], [1120, 1150], [200, 1150], [200, 650]], { strokeColor: C.loop, strokeWidth: 3, strokeStyle: 'dashed' });
 text(230, 1160, 'the loop closes: production signals become new work', { fontSize: 14, strokeColor: C.loop });
