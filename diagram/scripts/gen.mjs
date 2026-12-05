@@ -231,7 +231,7 @@ arrow([[1520, 970], [1340, 970]], { strokeColor: C.ops, strokeWidth: 3 });
 text(1400, 942, 'ship', { fontSize: 13, strokeColor: C.ops });
 // loop back
 arrow([[1120, 1040], [1120, 1150], [200, 1150], [200, 650]], { strokeColor: C.loop, strokeWidth: 3, strokeStyle: 'dashed' });
-text(230, 1120, 'the loop closes: production signals become new work', { fontSize: 14, strokeColor: C.loop });
+text(230, 1160, 'the loop closes: production signals become new work', { fontSize: 14, strokeColor: C.loop });
 
 // ---------- legend / credit ----------
 text(40, 1190, 'Human gates in amber. Everything else runs on events, end to end.', { fontSize: 14, strokeColor: C.human });
@@ -251,10 +251,11 @@ agents.forEach(([logo, name], i) => {
 });
 text(1045, 600, 'each runs one', { fontSize: 11, strokeColor: C.build, textAlign: 'center', width: 80 });
 // Second lane: Tanner's deep work goes straight to T3, skipping Leader and Builder.
-arrow([[385, 632], [412, 632], [412, 692], [800, 692], [800, 482], [860, 482]], { strokeColor: C.human, strokeWidth: 1.5, strokeStyle: 'dashed' });
-text(612, 699, 'deep work · hands-on in T3 ·\nmerges own PRs', { fontSize: 12, strokeColor: C.human, lineHeight: 1.3 });
+// The Leader → Ops arrow spans the whole gap, so this goes under Ops to avoid crossing it.
+arrow([[385, 632], [422, 632], [422, 1125], [875, 1125], [875, 825], [843, 825], [843, 482], [860, 482]], { strokeColor: C.human, strokeWidth: 1.5, strokeStyle: 'dashed' });
+text(238, 880, 'deep work · hands-on in T3 ·\nmerges own PRs', { fontSize: 12, strokeColor: C.human, lineHeight: 1.3 });
 // Note under the Tanner card, right of the loop arrow.
-text(212, 714, 'Two lanes, in parallel: deep work hands-on in T3;\nthe factory runs everything else.', { fontSize: 13, strokeColor: C.human, lineHeight: 1.35 });
+text(212, 668, 'Two lanes, in parallel:\ndeep work hands-on in T3;\nthe factory runs everything else.', { fontSize: 13, strokeColor: C.human, lineHeight: 1.35 });
 
 const doc = { type: 'excalidraw', version: 2, source: 'https://excalidraw.com',
   elements: els, appState: { gridSize: 20, viewBackgroundColor: BG }, files };

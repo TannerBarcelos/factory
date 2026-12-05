@@ -5560,7 +5560,7 @@
       "id": "t-14y",
       "type": "text",
       "x": 230,
-      "y": 1120,
+      "y": 1160,
       "width": 392.70000000000005,
       "height": 17.5,
       "text": "the loop closes: production signals become new work",
@@ -6390,27 +6390,35 @@
       "type": "arrow",
       "x": 385,
       "y": 632,
-      "width": 475,
-      "height": 210,
+      "width": 490,
+      "height": 643,
       "points": [
         [
           0,
           0
         ],
         [
-          27,
+          37,
           0
         ],
         [
-          27,
-          60
+          37,
+          493
         ],
         [
-          415,
-          60
+          490,
+          493
         ],
         [
-          415,
+          490,
+          193
+        ],
+        [
+          458,
+          193
+        ],
+        [
+          458,
           -150
         ],
         [
@@ -6447,8 +6455,8 @@
       "locked": false,
       "id": "t-16y",
       "type": "text",
-      "x": 612,
-      "y": 699,
+      "x": 238,
+      "y": 880,
       "width": 184.8,
       "height": 31.200000000000003,
       "text": "deep work · hands-on in T3 ·\nmerges own PRs",
@@ -6484,11 +6492,11 @@
       "id": "t-171",
       "type": "text",
       "x": 212,
-      "y": 714,
-      "width": 350.35,
-      "height": 35.1,
-      "text": "Two lanes, in parallel: deep work hands-on in T3;\nthe factory runs everything else.",
-      "originalText": "Two lanes, in parallel: deep work hands-on in T3;\nthe factory runs everything else.",
+      "y": 668,
+      "width": 235.95000000000002,
+      "height": 52.650000000000006,
+      "text": "Two lanes, in parallel:\ndeep work hands-on in T3;\nthe factory runs everything else.",
+      "originalText": "Two lanes, in parallel:\ndeep work hands-on in T3;\nthe factory runs everything else.",
       "fontSize": 13,
       "fontFamily": 6,
       "textAlign": "left",
